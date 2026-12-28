@@ -34,3 +34,20 @@ for(const name of readdirSync(out,{recursive:true})){
 writeFileSync(out+'/index.html',html)
 writeFileSync(out+'/.nojekyll','')
 console.log('Built a standalone website with '+doc.projects.length+' projects, '+doc.certificates.length+' certificates and '+doc.services.length+' services.')
+
+// The standalone login has no credentials or private content in its build.
+mkdirSync(out+'/admin')
+for(const file of ['index.html','login.js','editor.css'])cpSync('admin/'+file,out+'/admin/'+file)
+const read=p=>readFileSync(p,'utf8')
+const meta={assets:['/favicon.svg',...readdirSync('public/art').filter(n=>n.endsWith('.webp')).map(n=>'/art/'+n)],
+ fields:JSON.parse(read('src/fields.json')), positions:JSON.parse(read('src/positions.json')),catalog:JSON.parse(read('admin/brands.json'))}
+writeFileSync(out+'/admin/preview.js','const template='+JSON.stringify(read('src/portfolio.html'))+
+ ', marks='+read('src/marks.json')+', {assets,fields,positions}='+JSON.stringify(meta)+'\n'+read('src/render.mjs').slice(read('src/render.mjs').indexOf('const builtins=')))
+writeFileSync(out+'/admin/studio.js',`import {render as preview} from './preview.js'
+const metadata=${JSON.stringify(meta)}
+export async function start(api,head,initialDoc){
+document.body.innerHTML=${JSON.stringify(read('admin/shell.html'))}
+${read('admin/model.js')}
+${read('admin/github.js')}
+${read('admin/editor.js')}
+}`)

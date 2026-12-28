@@ -3,8 +3,6 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
-  schedule:
-    - cron: '17,47 * * * *'
 permissions:
   contents: read
   pages: write
@@ -13,40 +11,8 @@ concurrency:
   group: portfolio-pages
   cancel-in-progress: false
 jobs:
-  import:
-    if: github.event_name != 'push' && github.ref == 'refs/heads/main' && github.repository_owner == 'omm001' && github.event.repository.private == false
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    permissions:
-      contents: write
-    outputs:
-      revision: ${{ steps.save.outputs.revision }}
-    steps:
-      - uses: actions/checkout@v6
-      - uses: actions/setup-node@v6
-        with:
-          node-version: 24
-          package-manager-cache: false
-      - name: Read the latest public edition
-        run: npm run sync
-      - name: Save changed public content
-        id: save
-        run: |
-          git add -- content
-          if ! git diff --cached --quiet; then
-            npm run build
-            git config user.name 'github-actions[bot]'
-            git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-            git commit -m 'Sync published portfolio content'
-            git push origin HEAD:main
-            echo "revision=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
-          fi
   publish:
-    needs: import
-    if: >-
-      always() && !cancelled() && github.ref == 'refs/heads/main' && github.event.repository.private == false &&
-      (github.event_name == 'push' || (needs.import.result == 'success' &&
-      (needs.import.outputs.revision != '' || github.event_name == 'workflow_dispatch')))
+    if: github.ref == 'refs/heads/main' && github.event.repository.private == false
     runs-on: ubuntu-latest
     timeout-minutes: 12
     environment:
@@ -55,7 +21,6 @@ jobs:
     steps:
       - uses: actions/checkout@v6
         with:
-          ref: ${{ needs.import.outputs.revision || github.sha }}
           persist-credentials: false
       - uses: actions/setup-node@v6
         with:

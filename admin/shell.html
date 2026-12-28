@@ -1,0 +1,21 @@
+
+<aside>
+ <a class="identity" href="./"><img src="../favicon.svg" alt="" width="38" height="38"><span>Portfolio Studio<small>Owner console</small></span></a>
+ <nav aria-label="Edit portfolio" id="sections"></nav>
+ <div class="account"><img id="avatar" src="../art/headshot.webp" width="38" height="38" alt=""><div><strong id="ownerName">Portfolio owner</strong><small>Owner only</small></div><a href="./" id="logout" title="Sign out" aria-label="Sign out" target="_top"></a></div>
+</aside>
+<main>
+ <header>
+  <button id="navBtn" aria-expanded="false" aria-label="Open sections" aria-controls="sections"></button>
+  <div class="crumb"><span id="crumb"></span></div>
+  <a class="visit" href="../" target="_blank" rel="noopener">View site</a>
+  <div class="status" id="status" role="status">Loading…</div>
+  <div class="actions"><button id="preview" disabled>Preview</button><button id="save" disabled>Save draft</button><button id="publish" class="primary" disabled>Publish</button></div>
+ </header>
+ <div id="page" aria-live="off"><p>Loading your portfolio…</p></div>
+</main>
+<div id="shade" hidden></div>
+<dialog id="artwork" aria-labelledby="art-heading"><div class="preview-toolbar"><strong id="art-heading">Choose from portfolio</strong><button id="leave-gallery">Cancel</button></div><div id="library"></div></dialog>
+<dialog id="ask" aria-labelledby="question"><form method="dialog"><h2 id="question"></h2><p id="hint"></p><div class="actions"><button value="no" autofocus>Cancel</button><button class="primary" id="confirm" value="yes">Confirm</button></div></form></dialog>
+<dialog id="viewer" aria-label="Draft preview"><div class="preview-toolbar"><strong>Draft preview</strong><button id="wide">Desktop</button><button id="narrow">Phone</button><button id="dismiss" aria-label="Close preview">Close</button></div><iframe sandbox="allow-scripts" title="Private draft preview" id="frame"></iframe></dialog>
+<div class="toast" role="alert" id="message" hidden></div>
