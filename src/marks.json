@@ -1,0 +1,62 @@
+{
+  "steps": [
+    "<g fill=\"none\" stroke=\"#482bf6\" stroke-width=\"11\"><circle cx=\"38\" cy=\"39\" r=\"29\"/><circle cx=\"62\" cy=\"61\" r=\"29\"/></g>",
+    "<g fill=\"#fd6015\"><path d=\"M1 38 50 7l49 31-49 30z\"/><path d=\"m1 63 12-8 37 23 37-23 12 8-49 31z\"/></g>",
+    "<g fill=\"#00ae66\"><ellipse cx=\"50\" cy=\"30\" rx=\"12\" ry=\"28\" transform=\"rotate(0 50 50)\"/><ellipse cx=\"50\" cy=\"30\" rx=\"12\" ry=\"28\" transform=\"rotate(45 50 50)\"/><ellipse cx=\"50\" cy=\"30\" rx=\"12\" ry=\"28\" transform=\"rotate(90 50 50)\"/><ellipse cx=\"50\" cy=\"30\" rx=\"12\" ry=\"28\" transform=\"rotate(135 50 50)\"/><ellipse cx=\"50\" cy=\"30\" rx=\"12\" ry=\"28\" transform=\"rotate(180 50 50)\"/><ellipse cx=\"50\" cy=\"30\" rx=\"12\" ry=\"28\" transform=\"rotate(225 50 50)\"/><ellipse cx=\"50\" cy=\"30\" rx=\"12\" ry=\"28\" transform=\"rotate(270 50 50)\"/><ellipse cx=\"50\" cy=\"30\" rx=\"12\" ry=\"28\" transform=\"rotate(315 50 50)\"/></g>",
+    "<path d=\"M3 39 93 7 63 96 43 57 77 23 36 51Z\" fill=\"#326cff\"/>"
+  ],
+  "skills": [
+    "<path fill=\"#f24e1e\" d=\"M50 2H34a16 16 0 0 0 0 32h16Z\"/><path fill=\"#ff7262\" d=\"M50 2h16a16 16 0 0 1 0 32H50Z\"/><path fill=\"#a259ff\" d=\"M50 34H34a16 16 0 0 0 0 32h16Z\"/><circle fill=\"#1abcfe\" cx=\"66\" cy=\"50\" r=\"16\"/><path fill=\"#0acf83\" d=\"M50 66H34a16 16 0 1 0 16 16Z\"/>",
+    "<defs><linearGradient id=\"can\" x2=\".85\" y2=\".85\"><stop stop-color=\"#00dfbd\"/><stop offset=\"1\" stop-color=\"#8041fb\"/></linearGradient></defs><circle cx=\"50\" cy=\"50\" r=\"49\" fill=\"url(#can)\"/><path d=\"M63 39Q79 12 53 18C32 24 15 81 44 82 60 83 73 68 76 58\" fill=\"none\" stroke=\"white\" stroke-linecap=\"round\" stroke-width=\"8\"/>",
+    "<path d=\"M16 2h68v32zm0 32h68v32H16zm0 32h34v32Z\"/>",
+    "<text x=\"50\" y=\"75\" text-anchor=\"middle\" font-family=\"Georgia,serif\" font-size=\"80\" letter-spacing=\"-7\" fill=\"#3048ee\">Aa</text>",
+    "<g style=\"isolation:isolate\"><circle cx=\"50\" cy=\"33\" r=\"31\" fill=\"#ff4992\"/><circle style=\"mix-blend-mode:multiply\" cx=\"68\" cy=\"65\" r=\"31\" fill=\"#ffcd28\"/><circle style=\"mix-blend-mode:multiply\" cx=\"32\" cy=\"65\" r=\"31\" fill=\"#29cae6\"/></g>",
+    "<g fill=\"#ff5c24\"><rect x=\"3\" y=\"8\" width=\"42\" height=\"84\" rx=\"6\"/><rect x=\"52\" y=\"8\" width=\"45\" height=\"38\" rx=\"6\"/><rect x=\"52\" y=\"54\" width=\"45\" height=\"38\" rx=\"6\"/></g>",
+    "<g fill=\"#00ae66\"><ellipse cx=\"50\" cy=\"30\" rx=\"12\" ry=\"28\" transform=\"rotate(0 50 50)\"/><ellipse cx=\"50\" cy=\"30\" rx=\"12\" ry=\"28\" transform=\"rotate(45 50 50)\"/><ellipse cx=\"50\" cy=\"30\" rx=\"12\" ry=\"28\" transform=\"rotate(90 50 50)\"/><ellipse cx=\"50\" cy=\"30\" rx=\"12\" ry=\"28\" transform=\"rotate(135 50 50)\"/><ellipse cx=\"50\" cy=\"30\" rx=\"12\" ry=\"28\" transform=\"rotate(180 50 50)\"/><ellipse cx=\"50\" cy=\"30\" rx=\"12\" ry=\"28\" transform=\"rotate(225 50 50)\"/><ellipse cx=\"50\" cy=\"30\" rx=\"12\" ry=\"28\" transform=\"rotate(270 50 50)\"/><ellipse cx=\"50\" cy=\"30\" rx=\"12\" ry=\"28\" transform=\"rotate(315 50 50)\"/></g>",
+    "<g transform=\"rotate(-10 50 50)\"><rect x=\"13\" y=\"5\" width=\"74\" height=\"90\" fill=\"#151515\" rx=\"4\"/><circle cx=\"50\" cy=\"40\" r=\"24\" fill=\"#fdf321\"/><path d=\"M26 74h48m-48 10h21\" stroke=\"white\" stroke-width=\"5\"/></g>",
+    "<g fill=\"none\" stroke=\"#482bf6\" stroke-width=\"11\"><circle cx=\"38\" cy=\"39\" r=\"29\"/><circle cx=\"62\" cy=\"61\" r=\"29\"/></g>",
+    "<g fill=\"#f73661\"><rect x=\"43\" y=\"2\" width=\"14\" height=\"96\" transform=\"rotate(0 50 50)\"/><rect x=\"43\" y=\"2\" width=\"14\" height=\"96\" transform=\"rotate(30 50 50)\"/><rect x=\"43\" y=\"2\" width=\"14\" height=\"96\" transform=\"rotate(60 50 50)\"/><rect x=\"43\" y=\"2\" width=\"14\" height=\"96\" transform=\"rotate(90 50 50)\"/><rect x=\"43\" y=\"2\" width=\"14\" height=\"96\" transform=\"rotate(120 50 50)\"/><rect x=\"43\" y=\"2\" width=\"14\" height=\"96\" transform=\"rotate(150 50 50)\"/></g>"
+  ],
+  "positions": [
+    [
+      79,
+      11
+    ],
+    [
+      92,
+      29
+    ],
+    [
+      77,
+      51
+    ],
+    [
+      92,
+      70
+    ],
+    [
+      79,
+      89
+    ],
+    [
+      21,
+      89
+    ],
+    [
+      8,
+      70
+    ],
+    [
+      23,
+      51
+    ],
+    [
+      8,
+      29
+    ],
+    [
+      21,
+      11
+    ]
+  ]
+}

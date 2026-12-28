@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="en-IN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="{{paper}}">
+<title>{{siteTitle}}</title>
+<meta name="description" content="{{summary}}">
+<link rel="icon" href="{{logo}}">
+<link rel="preload" as="font" type="font/woff2" crossorigin href="/fonts/inter.woff2">
+<link rel="preload" as="image" href="{{portrait}}">
+<link rel="stylesheet" href="/style.css?v=7">
+<link rel="stylesheet" href="/motion.css?v=7">
+<link rel="stylesheet" href="/footer.css?v=7">
+<link rel="stylesheet" href="/layout.css?v=7">
+<script type="module" src="/main.js?v=7"></script>
+<style>:root{--paper:{{paper}};--ink:{{ink}};--gray:{{muted}};--faint:{{faint}}}.reading{background:{{accent}}}header .talk i,.available i,.posters i,.avatar i{background:{{status}}}</style>
+<script id="portfolio-data" type="application/json">__DATA__</script>
+</head>
+<body>
+<svg class="hidden" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+<symbol id="arrow" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></symbol>
+<symbol id="expand" viewBox="0 0 24 24"><path d="M4 10V4h6m4 0h6v6M4 14v6h6m4 0h6v-6"/></symbol>
+<symbol id="pen" viewBox="0 0 24 24"><path d="m15 5 4 4M4 20l4.8-1.1 11.6-11.6a2 2 0 0 0 0-2.8l-.9-.9a2 2 0 0 0-2.8 0L5.1 15.2 4 20Zm1.6-4.9 3.3 3.3"/></symbol>
+<symbol id="folder" viewBox="0 0 24 24"><path d="M3 6a2 2 0 0 1 2-2h5l2.6 3H19a2 2 0 0 1 2 2v8.8A2.2 2.2 0 0 1 18.8 20H5.2A2.2 2.2 0 0 1 3 17.8Z"/></symbol>
+<symbol id="layers" viewBox="0 0 24 24"><path d="M2 7.5 12 2l10 5.5L12 13 2 7.5Zm0 4.5 10 5.5L22 12M2 16.5 12 22l10-5.5"/></symbol>
+<symbol id="grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></symbol>
+<symbol id="mail" viewBox="0 0 24 24"><rect x="2" y="4.5" width="20" height="15" rx="3"/><path d="m3 6 9 7 9-7"/></symbol>
+<symbol id="phone" viewBox="0 0 24 24"><path d="M5 3h3l2 5-2.6 2.2a14 14 0 0 0 6.4 6.4L16 14l5 2v3c0 1.2-1.1 2.2-2.4 2C10.6 20 4 13.4 3 5.4 2.8 4.1 3.8 3 5 3Z"/></symbol>
+<symbol id="copy-icon" viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="3"/><path d="M15 5.5A2.5 2.5 0 0 0 12.5 3h-7A2.5 2.5 0 0 0 3 5.5v7A2.5 2.5 0 0 0 5.5 15"/></symbol>
+</svg>
+<a class="skip" href="#work">{{skip}}</a>
+<header{{headerAttr}}>
+<div class="reading"></div>
+<a class="brand" href="#{{first}}"><img src="{{logo}}" width="36" height="36" alt="">{{name}}</a>
+<nav id="sections" aria-label="Main">__NAV__</nav>
+<a class="talk pill" href="#contact"><i></i>{{talk}}</a>
+<button class="menu pill" aria-controls="sections" aria-expanded="false">{{menu}}</button>
+</header>
+<main>
+<section id="home" aria-label="Introduction">
+<h1 class="hidden">{{screenTitle}}</h1>
+<div class="word active" aria-hidden="true">{{heroOne}}</div><div class="word portfolio" aria-hidden="true">{{heroTwo}}</div>
+<div class="intro">
+<p>{{role}}<br><span>{{based}}</span></p>
+<a href="#contact" class="available"><i></i>{{available}}</a>
+</div>
+<div class="portrait">
+<img src="{{portrait}}" width="1254" height="1254" alt="{{portraitAlt}}" fetchpriority="high">
+<a href="#skills" class="badge tools"><b><svg><use href="#pen"/></svg></b>{{badgeTools}}</a>
+<a href="#work" class="badge posters"><i></i>{{badgePosters}}</a>
+<a class="badge identity" href="#services"><b><svg><use href="#layers"/></svg></b>{{badgeIdentity}}</a>
+</div>
+<div class="switch" role="group" aria-label="Homepage headline">
+<button aria-pressed="true"><svg><use href="#pen"/></svg>{{switchOne}}</button>
+<button aria-pressed="false"><svg><use href="#folder"/></svg>{{switchTwo}}</button>
+</div>
+<div class="stats"><button data-open="archive"><strong>{{projectCount}}</strong>{{projectStat}}</button><button data-open="certs"><strong>{{certCount}}</strong>{{certStat}}</button><a href="#skills"><strong>{{toolCount}}</strong>{{toolStat}}</a></div>
+<a class="scroll-tag" href="#work"><b></b>{{scroll}}</a>
+</section>
+<section id="work" aria-labelledby="work-title">
+<div class="work-side">
+<div class="work-heading"><h2 id="work-title">{{workTitle}}</h2>
+<p>{{workIntro}}</p>
+<button class="white pill" data-open="archive"><svg><use href="#grid"/></svg>{{archiveButton}}</button></div>
+<div class="work-index" aria-label="Selected project index"></div>
+<span class="count meta" aria-hidden="true"></span></div>
+<div class="stream"></div>
+</section>
+<section id="process" aria-labelledby="process-title">
+<div class="stage">
+<h2 id="process-title"><span>{{processTitle}}</span><br>{{processSub}}</h2>
+<div class="flow">
+<div class="steps" role="group" aria-label="Explore design stages"></div>
+<svg class="paths" viewBox="0 0 1000 400" preserveAspectRatio="none" aria-hidden="true">
+<path d="M290 50C388 50 357 200 461 200"/><path d="M290 150C373 150 368 200 461 200"/>
+<path d="M290 250C373 250 368 200 461 200"/><path d="M290 350C388 350 357 200 461 200"/>
+<path d="M542 200H738"/></svg>
+<div class="face"><img src="{{avatar}}" width="320" height="320" loading="lazy" alt=""></div>
+<div class="outcome"></div></div>
+<div class="line"><b></b></div>
+</div></section>
+<section id="skills" aria-labelledby="skills-title">
+<div class="stage"><h2 id="skills-title">{{skillsTitle}}<br><span>{{skillsSub}}</span></h2>
+<div class="studio"><div class="dial"><svg viewBox="-200 -200 400 400" class="ticks" aria-hidden="true"></svg><div class="skill-total" aria-hidden="true"><strong>{{skillCount}}</strong>{{skillStat}}</div></div><div class="skill-info"></div>
+<div class="skill-items" role="group" aria-label="Explore tools and design skills"></div></div>
+</div>
+</section>
+<section id="certificates" aria-labelledby="cert-title" class="folio-section">
+<div class="cert-stage">
+<div class="cert-intro"><p class="meta">{{certIntro}}</p><h2 id="cert-title">{{certTitle}}<span>.</span></h2></div>
+<div class="cert-desk">
+<div class="papers"></div>
+<div class="paper-controls">
+<button class="round" aria-label="Previous certificate"><svg aria-hidden="true"><use href="#arrow"/></svg></button>
+<span class="paper-number meta" aria-live="polite"></span>
+<button class="round" aria-label="Next certificate"><svg aria-hidden="true"><use href="#arrow"/></svg></button>
+</div></div>
+<div class="course-list" role="group" aria-label="Choose a certificate"></div>
+</div></section>
+<section id="atlas" aria-labelledby="atlas-title">
+<div class="stage"><h2 id="atlas-title">{{atlasTitle}}<br><span>{{atlasSub}}</span></h2>
+<p>{{atlasCaption}}</p>
+<div class="map"><div class="pins"></div><div class="cards"></div></div>
+<div class="map-tabs" role="group" aria-label="Choose a country"></div></div>
+</section>
+<section id="services" aria-labelledby="services-title" class="folio-section">
+<div class="services-stage">
+<div class="services-copy"><p class="meta">{{rateIntro}}</p>
+<h2 id="services-title">{{servicesTitle}} <span>{{servicesSub}}</span></h2>
+<p>{{rateCaption}}</p></div>
+<div class="rate-picker">
+<div class="categories" role="group" aria-label="Service category"></div>
+<div class="service-list" role="group" aria-label="Choose a service"></div>
+<button class="link" data-open="prices">{{ratesButton}}</button>
+</div>
+<div class="printer"><div class="slot"></div>
+<div class="slip-window"><div class="slip" aria-live="polite" aria-atomic="true"></div></div></div>
+</div></section>
+<section id="contact" aria-labelledby="contact-title">
+<div class="invitation">
+<div class="flight" aria-hidden="true"><svg viewBox="0 0 690 160">
+<path id="route" d="M14 124C53 114 156 91 143 46C131 6 63 33 99 81C143 135 198 49 278 79S419 129 502 73C561 34 591 29 601 61C615 108 526 98 552 55C567 30 618 25 667 44"/>
+<g class="airplane"><path d="M-17-13 19 0-17 13-10 0Z" fill="currentColor"/><path d="m-10 0 19 0" stroke="var(--paper)" stroke-width="2"/></g></svg></div>
+<div class="avatar"><img src="{{avatar}}" width="320" height="320" loading="lazy" alt=""><i></i></div>
+<h2 id="contact-title">{{ctaTitle}}<br><span>{{ctaSub}}</span></h2>
+<div class="cta"><a class="pill" href="mailto:{{email}}"><svg><use href="#mail"/></svg>{{ctaEmail}}</a>
+<a class="pill white" href="tel:{{phoneLink}}"><svg><use href="#phone"/></svg>{{ctaPhone}}</a></div>
+<p>{{ctaBody}}<br>{{ctaMore}}</p>
+<a class="link" href="#services">{{pricingLink}}</a>
+__CONTACT_LINKS__
+</div></section>
+</main>
+<footer id="footer"{{footerAttr}}>
+<div class="signature" role="img" aria-label="{{name}}">
+<div class="name-run">{{signatureOne}}</div>
+<div class="name-run">{{signatureTwo}}</div>
+</div>
+<div class="foot-info">
+<div class="studio-contact">
+<div class="foot-location">
+<svg class="globe" viewBox="-42 -42 84 84" aria-hidden="true">
+<g transform="rotate(-19)" stroke="currentColor" stroke-width="1.4" fill="none">
+<circle r="34"/>
+<path d="M-34 0H34 M-29.45 -17H29.45 M-29.45 17H29.45 M-17 -29.45H17 M-17 29.45H17"/>
+<path class="meridians" d="M0 -34V34M0 -34A23 34 0 0 1 0 34A23 34 0 0 1 0 -34"/>
+<g class="geo-dot" transform="translate(9 -12)" stroke="none" fill="#54efa4"><circle r="10" opacity=".3"/><circle r="5.5" stroke="#101014" stroke-width="2"/></g>
+</g></svg>
+<div><p>{{location}}</p><p><time id="clock"></time> {{clockLabel}}</p></div>
+</div>
+<div class="email-line">
+<a href="mailto:{{email}}" id="email">{{email}}</a>
+<button id="copy" aria-label="{{copyLabel}}" title="{{copyLabel}}"><svg aria-hidden="true"><use href="#copy-icon"/></svg><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m5 12 5 5L20 7"/></svg></button>
+<p id="copied" role="status"></p>
+</div>
+<a class="foot-phone" href="tel:{{phoneLink}}">{{phone}}</a>
+__FOOTER_LINKS__
+</div>
+<div class="group project-links"><h3>{{footerWork}}</h3>__FOOTER__<button data-open="archive">{{footerArchive}}</button></div>
+<div class="group studio-links"><h3>{{footerStudio}}</h3><a href="#process">{{navProcess}}</a><a href="#skills">{{navSkills}}</a><a href="#certificates">{{navCertificates}}</a><a href="#services">{{footerPricing}}</a></div>
+<a href="#{{first}}" class="to-top" aria-label="{{topLabel}}">
+<svg class="stamp" viewBox="-64 -64 128 128" aria-hidden="true">
+<defs><path id="top-ring" d="M0-48a48 48 0 1 1 0 96a48 48 0 1 1 0-96"/></defs>
+<text><textPath href="#top-ring" textLength="300" lengthAdjust="spacing">{{top}}   ✳   {{top}}   ✳   </textPath></text>
+</svg>
+<span><svg aria-hidden="true" viewBox="0 0 32 32"><path d="M16 28V4M5 15 16 4l11 11"/></svg></span>
+</a>
+</div>
+<div class="foot-tail">
+<small>© <span id="copyright-year">2026</span> {{name}}</small>
+<div class="motion-setting"><span class="equalizer" aria-hidden="true"><b></b><b></b><b></b><b></b><b></b></span><button id="motion" aria-pressed="false">{{reduceMotion}}</button></div>
+</div>
+</footer>
+<dialog aria-labelledby="detail-title">
+<div class="dialog-head"><button id="back" hidden>{{backLabel}}</button><h2 id="detail-title"></h2>
+<button id="close" aria-label="{{closeLabel}}">×</button></div>
+<div class="dialog-body"></div>
+</dialog>
+</body></html>

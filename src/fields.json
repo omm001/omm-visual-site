@@ -1,0 +1,536 @@
+{
+  "General": [
+    [
+      "siteTitle",
+      "Browser title",
+      "text"
+    ],
+    [
+      "summary",
+      "Search description",
+      "area"
+    ],
+    [
+      "screenTitle",
+      "Accessible page headline",
+      "text"
+    ],
+    [
+      "portraitAlt",
+      "Portrait description",
+      "text"
+    ],
+    [
+      "name",
+      "Display name",
+      "text"
+    ],
+    [
+      "logo",
+      "Logo and browser icon",
+      "image"
+    ]
+  ],
+  "Home": [
+    [
+      "portrait",
+      "Main portrait",
+      "image"
+    ],
+    [
+      "avatar",
+      "Round portrait",
+      "image"
+    ],
+    [
+      "heroOne",
+      "First headline",
+      "text"
+    ],
+    [
+      "heroTwo",
+      "Second headline",
+      "text"
+    ],
+    [
+      "role",
+      "Introduction",
+      "text"
+    ],
+    [
+      "based",
+      "Location line",
+      "text"
+    ],
+    [
+      "available",
+      "Availability",
+      "text"
+    ],
+    [
+      "badgeTools",
+      "Tools badge",
+      "text"
+    ],
+    [
+      "badgePosters",
+      "Poster badge",
+      "text"
+    ],
+    [
+      "badgeIdentity",
+      "Identity badge",
+      "text"
+    ],
+    [
+      "switchOne",
+      "First switch label",
+      "text"
+    ],
+    [
+      "switchTwo",
+      "Second switch label",
+      "text"
+    ],
+    [
+      "projectStat",
+      "Project counter label",
+      "text"
+    ],
+    [
+      "certStat",
+      "Certificate counter label",
+      "text"
+    ],
+    [
+      "toolStat",
+      "Tools counter label",
+      "text"
+    ],
+    [
+      "scroll",
+      "Scroll label",
+      "text"
+    ]
+  ],
+  "Navigation": [
+    [
+      "navHome",
+      "Home",
+      "text"
+    ],
+    [
+      "navWork",
+      "Work",
+      "text"
+    ],
+    [
+      "navProcess",
+      "Process",
+      "text"
+    ],
+    [
+      "navSkills",
+      "Skills",
+      "text"
+    ],
+    [
+      "navCertificates",
+      "Certificates",
+      "text"
+    ],
+    [
+      "navAtlas",
+      "Atlas",
+      "text"
+    ],
+    [
+      "navServices",
+      "Services",
+      "text"
+    ],
+    [
+      "navContact",
+      "Contact",
+      "text"
+    ],
+    [
+      "talk",
+      "Contact button",
+      "text"
+    ],
+    [
+      "menu",
+      "Menu",
+      "text"
+    ],
+    [
+      "close",
+      "Close menu",
+      "text"
+    ],
+    [
+      "skip",
+      "Skip link",
+      "text"
+    ],
+    [
+      "backLabel",
+      "Detail view back button",
+      "text"
+    ],
+    [
+      "closeLabel",
+      "Detail view close label",
+      "text"
+    ]
+  ],
+  "Projects": [
+    [
+      "workTitle",
+      "Section heading",
+      "text"
+    ],
+    [
+      "workIntro",
+      "Description · {featured} counts selected work",
+      "area"
+    ],
+    [
+      "archiveButton",
+      "Archive button · {count} counts projects",
+      "text"
+    ],
+    [
+      "archiveTitle",
+      "Archive heading",
+      "text"
+    ],
+    [
+      "type",
+      "Project label",
+      "text"
+    ],
+    [
+      "view",
+      "Card action",
+      "text"
+    ],
+    [
+      "open",
+      "Index action",
+      "text"
+    ],
+    [
+      "full",
+      "Image action",
+      "text"
+    ],
+    [
+      "previous",
+      "Previous button",
+      "text"
+    ],
+    [
+      "next",
+      "Next button",
+      "text"
+    ]
+  ],
+  "Process": [
+    [
+      "processTitle",
+      "First line",
+      "text"
+    ],
+    [
+      "processSub",
+      "Second line",
+      "text"
+    ],
+    [
+      "stepLabel",
+      "Step label",
+      "text"
+    ]
+  ],
+  "Skills": [
+    [
+      "skillsTitle",
+      "First line",
+      "text"
+    ],
+    [
+      "skillsSub",
+      "Second line",
+      "text"
+    ],
+    [
+      "skillStat",
+      "Dial label",
+      "text"
+    ]
+  ],
+  "Certificates": [
+    [
+      "certIntro",
+      "Section label",
+      "text"
+    ],
+    [
+      "certTitle",
+      "Heading",
+      "text"
+    ],
+    [
+      "verify",
+      "Verification link",
+      "text"
+    ]
+  ],
+  "World of Brands": [
+    [
+      "atlasTitle",
+      "First line",
+      "text"
+    ],
+    [
+      "atlasSub",
+      "Second line",
+      "text"
+    ],
+    [
+      "atlasCaption",
+      "Description",
+      "area"
+    ],
+    [
+      "pinCaption",
+      "Card label",
+      "text"
+    ]
+  ],
+  "Services": [
+    [
+      "rateIntro",
+      "Section label",
+      "text"
+    ],
+    [
+      "servicesTitle",
+      "Heading",
+      "text"
+    ],
+    [
+      "servicesSub",
+      "Second part",
+      "text"
+    ],
+    [
+      "rateCaption",
+      "Description",
+      "area"
+    ],
+    [
+      "ratesButton",
+      "List button · {count} counts services",
+      "text"
+    ],
+    [
+      "costLabel",
+      "Receipt label",
+      "text"
+    ],
+    [
+      "inquire",
+      "Inquiry link",
+      "text"
+    ],
+    [
+      "subject",
+      "Email subject prefix",
+      "text"
+    ]
+  ],
+  "Contact": [
+    [
+      "ctaTitle",
+      "First line",
+      "text"
+    ],
+    [
+      "ctaSub",
+      "Animated line",
+      "text"
+    ],
+    [
+      "ctaEmail",
+      "Email button",
+      "text"
+    ],
+    [
+      "ctaPhone",
+      "Call button",
+      "text"
+    ],
+    [
+      "email",
+      "Contact email",
+      "email"
+    ],
+    [
+      "phone",
+      "Phone number",
+      "tel"
+    ],
+    [
+      "ctaBody",
+      "Message, first line",
+      "text"
+    ],
+    [
+      "ctaMore",
+      "Message, second line",
+      "text"
+    ],
+    [
+      "pricingLink",
+      "Services link",
+      "text"
+    ]
+  ],
+  "Footer": [
+    [
+      "signatureOne",
+      "Wordmark, first part",
+      "text"
+    ],
+    [
+      "signatureTwo",
+      "Wordmark, second part",
+      "text"
+    ],
+    [
+      "location",
+      "Location",
+      "text"
+    ],
+    [
+      "zone",
+      "Time zone",
+      "zone"
+    ],
+    [
+      "clockLabel",
+      "Time label",
+      "text"
+    ],
+    [
+      "footerWork",
+      "Projects heading",
+      "text"
+    ],
+    [
+      "footerStudio",
+      "Links heading",
+      "text"
+    ],
+    [
+      "footerArchive",
+      "Archive link",
+      "text"
+    ],
+    [
+      "footerPricing",
+      "Services link",
+      "text"
+    ],
+    [
+      "top",
+      "Back to top stamp",
+      "text"
+    ],
+    [
+      "reduceMotion",
+      "Reduce motion button",
+      "text"
+    ],
+    [
+      "enableMotion",
+      "Enable motion button",
+      "text"
+    ],
+    [
+      "deviceMotion",
+      "Reduced motion notice",
+      "text"
+    ],
+    [
+      "copyLabel",
+      "Copy email label",
+      "text"
+    ],
+    [
+      "copied",
+      "Email copied message",
+      "text"
+    ],
+    [
+      "topLabel",
+      "Back to top label",
+      "text"
+    ]
+  ],
+  "Appearance": [
+    [
+      "paper",
+      "Background",
+      "color"
+    ],
+    [
+      "ink",
+      "Text",
+      "color"
+    ],
+    [
+      "muted",
+      "Secondary text",
+      "color"
+    ],
+    [
+      "faint",
+      "Subtitle",
+      "color"
+    ],
+    [
+      "accent",
+      "Reading progress",
+      "color"
+    ],
+    [
+      "status",
+      "Availability dot",
+      "color"
+    ],
+    [
+      "heroMs",
+      "Headline change · milliseconds",
+      "timing"
+    ],
+    [
+      "processMs",
+      "Design step · milliseconds",
+      "timing"
+    ],
+    [
+      "skillsMs",
+      "Skill change · milliseconds",
+      "timing"
+    ],
+    [
+      "atlasMs",
+      "Map card · milliseconds",
+      "timing"
+    ]
+  ]
+}

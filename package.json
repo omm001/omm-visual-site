@@ -1,0 +1,13 @@
+{
+  "name": "omm-visual-portfolio",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node scripts/pages.mjs",
+    "test": "node --test scripts/*.test.mjs",
+    "sync": "node scripts/sync.mjs"
+  },
+  "engines": {
+    "node": ">=24"
+  }
+}

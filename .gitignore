@@ -1,0 +1,9 @@
+site/
+node_modules/
+.env*
+*.log
+*.key
+*.pem
+*.sqlite*
+.cache/
+.DS_Store
