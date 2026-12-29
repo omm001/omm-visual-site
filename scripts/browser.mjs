@@ -128,6 +128,13 @@ try{
  await page.locator('[data-upload="avatar"]').setInputFiles('public/art/headshot.webp')
  await page.locator('img[src^="blob:"]').first().waitFor()
  await click('[data-to="Services"]')
+ // Simulate a slow hero download. Preview must reach the edited section
+ // while the rest of the portfolio is still loading.
+ let releasePortrait
+ const waiting=new Promise(resolve=>{releasePortrait=resolve})
+ const portraitURL=new URL('.'+portfolio.copy.portrait,home).href
+ const delayPortrait=async route=>{await waiting;await route.continue()}
+ await page.route(portraitURL,delayPortrait)
  await click('#preview')
  const frame=page.frameLocator('#frame')
  await frame.locator('#portfolio-data').waitFor({state:'attached'})
@@ -137,7 +144,10 @@ try{
    await page.frames().at(-1).waitForFunction(()=>Math.abs(document.querySelector('#services').getBoundingClientRect().top)<3||scrollY+innerHeight>=document.documentElement.scrollHeight-1)
   }
  }
- await checkSection()
+ try{await checkSection()}finally{
+  releasePortrait()
+  await page.unroute(portraitURL,delayPortrait)
+ }
  await click('#narrow')
  assert.ok(await frame.locator('body').evaluate(()=>innerWidth<=390))
  await checkSection()

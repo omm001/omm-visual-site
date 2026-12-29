@@ -35,5 +35,9 @@ function align(){
  cancelAnimationFrame(pending)
  pending=requestAnimationFrame(()=>{if(!userScrolling)jump(current)})
 }
-window.addEventListener('load',align)
+// The selected section is laid out by the preceding portfolio module. Do
+// not wait for every poster to download, or snap back after a user scrolls.
+jump(current)
+document.fonts.ready.then(()=>{if(!userScrolling)align()})
+window.addEventListener('load',()=>{if(!userScrolling)align()})
 window.addEventListener('resize',align)
