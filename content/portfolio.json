@@ -279,9 +279,9 @@
       "image": "/art/solar-pannel.webp",
       "brand": "Solar Energy",
       "country": "IN",
-      "featured": true,
+      "featured": false,
       "color": "#526fff",
-      "pin": true,
+      "pin": false,
       "alt": ""
     }
   ],
@@ -540,7 +540,6 @@
     "rolex",
     "blinkit",
     "zomato",
-    "solar-pannel",
     "supra",
     "kawasaki-ninja",
     "bmw"
