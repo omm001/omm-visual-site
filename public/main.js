@@ -7,7 +7,7 @@ const mobile=matchMedia('(max-width:760px)'), reduced=matchMedia('(prefers-reduc
 const esc=t=>String(t).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('"','&quot;')
 const art=(p,alt=p.title+' — '+p.category+' concept poster')=>`<img loading="lazy" src="${esc(p.image)}" width="${p.width}" height="${p.height}" alt="${esc(alt&&p.alt?p.alt:alt)}">`
 const icon=path=>`<svg aria-hidden="true" viewBox="0 0 100 100">${path}</svg>`
-// Layout is resolved in the Worker, including the order of the menu and custom sections.
+// Layout is resolved at build time, including the order of the menu and custom sections.
 const elementSelectors={
  header:'header',footer:'footer',brand:'.brand',talk:'.talk',progress:'.reading',words:'.word,.switch',
  portrait:'.portrait>img',intro:'.intro>p',available:'.available',tools:'.tools',posters:'.posters',
@@ -17,9 +17,10 @@ const elementSelectors={
 }
 const hide=selector=>{for(const el of $$(selector))el.hidden=true}
 for(const part of hidden)if(Object.hasOwn(elementSelectors,part))hide(elementSelectors[part])
-for(const a of $$('a[href^="#"]'))if(!sectionIds.includes(a.hash.slice(1)))a.hidden=true
+for(const a of $$('a[href^="#"]:not(.skip)'))if(!sectionIds.includes(a.hash.slice(1)))a.hidden=true
 if(!sectionIds.includes('work'))hide('.project-links,[data-open="archive"]')
 if(!certificates.length)hide('[data-open="certs"]')
+for(const a of $$('.studio-links a'))if(!a.textContent.trim())a.hidden=true
 if(!$('.studio-links a:not([hidden])'))hide('.studio-links')
 if(!$('.cta a:not([hidden])'))hide('.cta')
 if(!$('.studio-contact > :not([hidden])'))hide('.studio-contact')
@@ -44,9 +45,13 @@ function setMenu(open){
  menu.setAttribute('aria-expanded',open)
  menu.textContent=open?copy.close:copy.menu
 }
-menu.onclick=()=>setMenu(!header.classList.contains('open'))
+menu.onclick=event=>{
+ const open=!header.classList.contains('open')
+ setMenu(open)
+ if(open&&event.detail===0)nav[0]?.focus()
+}
 document.addEventListener('click',e=>{if(!menu.contains(e.target))setMenu(false)})
-header.addEventListener('focusout',e=>{if(!header.contains(e.relatedTarget))setMenu(false)})
+header.addEventListener('focusout',e=>{if(e.relatedTarget&&!header.contains(e.relatedTarget))setMenu(false)})
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&header.classList.contains('open')){setMenu(false);menu.focus()}})
 let simple=false,custom=false
 try{custom=localStorage.getItem('omm-motion')==='off'}catch{}
@@ -86,7 +91,7 @@ const nameRuns=$$('.name-run')
 for(const el of [...words,...nameRuns,$('#contact-title span')]){
  el.replaceChildren(...[...el.textContent].map((letter,n)=>{
   const mask=document.createElement('span'),glyph=document.createElement('b')
-  mask.style.setProperty('--n',n+(el===nameRuns[1]?nameRuns[0].children.length:0))
+  mask.style.setProperty('--n',Math.min(el.classList.contains('word')?9:24,n+(el===nameRuns[1]?nameRuns[0].children.length:0)))
   mask.setAttribute('aria-hidden','true')
   glyph.dataset.glyph=glyph.textContent=letter
   mask.append(glyph)
@@ -128,6 +133,8 @@ if(!simple){
  }
  if(!mobile.matches)requestAnimationFrame(count)
 }
+// A late image or font download should not skip the first headline.
+window.addEventListener('load',()=>{lastAdvance=performance.now()})
 home.addEventListener('pointermove',e=>{
  if(!simple&&!mobile.matches&&e.pointerType==='mouse'){
   portrait.style.setProperty('--tx',((e.clientX/innerWidth-.5)*9).toFixed(2)+'px')
@@ -259,7 +266,7 @@ countries.forEach(([name,id,x,y,cx,cy,r,color],i)=>{
  const label=esc(name)
  $('.pins').insertAdjacentHTML('beforeend','<button class="pin" style="'+css+'" aria-label="Show '+esc(projects[id].title)+' from '+label+'"><span>'+label+'</span></button>')
  $('.cards').insertAdjacentHTML('beforeend','<button class="postcard" style="'+css+'">'+cardContents(name,id)+'</button>')
- tabsContainer.insertAdjacentHTML('beforeend','<button>'+esc(label)+'</button>')
+ tabsContainer.insertAdjacentHTML('beforeend','<button>'+label+'</button>')
 })
 function showRelated(index){
  related.replaceChildren()
@@ -298,8 +305,10 @@ function connectPins(){
  })
 }
 function showCountry(i,selection=false){
+ if(!cards.length)return
+ i=clamp(i,-1,cards.length-1)
  if(selection)hold('atlas')
- const through=simple?cards.length:selection?Math.max(seen,i+1):clamp(i+1,0,cards.length)
+ const through=simple?cards.length:selection?Math.max(seen,i+1):i+1
  if(country===i&&through===seen&&map.classList.contains('set'))return
  country=i
  seen=through
@@ -312,7 +321,7 @@ function showCountry(i,selection=false){
  cards.forEach((card,k)=>{
   const chosen=i===k,first=Math.max(0,Math.min(i-1,through-4))
   const queued=k>=through||cards.length>4&&(k<first||k>=first+4)
-  if(cards.length>4&&!chosen)card.classList.toggle('past',k<first)
+  card.classList.toggle('past',cards.length>4&&k<first)
   card.classList.toggle('queued',queued)
   card.classList.toggle('chosen',chosen)
   card.inert=queued
@@ -325,7 +334,7 @@ cards.forEach((b,i)=>{
  pins[i].onclick=tabs[i].onclick=()=>showCountry(i,true)
  b.onclick=()=>i===country?viewProject(countries[i][1]):showCountry(i,true)
 })
-showCountry(simple?cards.length:-1)
+showCountry(simple?0:-1)
 swipe(map,d=>{
  if(!cards.length)return
  const i=country>=0&&country<cards.length?country:d<0?0:-1
@@ -334,10 +343,10 @@ swipe(map,d=>{
 
 // Scroll and controls always take priority over timed playback.
 const scenes={
- home:{delay:2750,action(){if(!manualFace&&!hidden.includes('words'))showFace(1-face);this.delay=+copy.heroMs}},
+ home:{delay:+copy.heroMs,action(){if(!manualFace&&!hidden.includes('words'))showFace(1-face)}},
  process:{delay:+copy.processMs,action(){showStep((step+1)%steps.length)}},
  skills:{delay:+copy.skillsMs,action(){showSkill((selectedSkill+1)%skills.length)}},
- atlas:{delay:+copy.atlasMs,action(){if(country<cards.length)showCountry(country+1)}}
+ atlas:{delay:+copy.atlasMs,action(){if(country<cards.length-1)showCountry(country+1)}}
 }
 const fine=matchMedia('(hover:hover) and (pointer:fine)')
 let front='',lastAdvance=performance.now(),finger=false
@@ -409,7 +418,7 @@ function measureSceneBounds(){
   obj.length=Math.max(0,el.offsetHeight-el.firstElementChild.offsetHeight)
   if(!obj.length||obj.id!==front||simple)obj.previous=null
  }
- if(simple)showCountry(country<0?cards.length:country)
+ if(simple)showCountry(Math.max(0,country))
 }
 function update(){
  pending=false
@@ -437,7 +446,8 @@ function update(){
   if(difference<nearest){nearest=difference;best=i}
   if(!simple){
    const away=clamp((difference/h-.092)/.54)
-   posters[i].style.setProperty('--away',(away*away*(3-2*away)).toFixed(3))
+   const value=(away*away*(3-2*away)).toFixed(3)
+   if(posters[i].style.getPropertyValue('--away')!==value)posters[i].style.setProperty('--away',value)
   }
  }
  showWork(best)
@@ -446,9 +456,10 @@ function update(){
   const rel=y-obj.start,pinned=obj.length>1
   const pc=pinned?rel/obj.length:0,atlas=obj.id==='atlas'
   if(!pinned&&!atlas)continue
-  const i=atlas?(rel<-.27*h?-1:pinned?clamp(Math.floor(pc*(cards.length+.25)),0,cards.length):0):Math.round((steps.length-1)*clamp(pc))
+  const i=atlas?(rel<-.27*h?-1:pinned?clamp(Math.floor(pc*cards.length),0,cards.length-1):0):Math.round((steps.length-1)*clamp(pc))
   const scene=scenes[obj.id]
   if(modal.open||scene.held&&Math.abs(y-scene.heldAt)<h*.29)continue
+  if(scene.held){scene.held=false;obj.previous=null}
   if(obj.previous!==i){
    obj.previous=i
    if(atlas)showCountry(i)
@@ -461,10 +472,11 @@ function update(){
  ticks.style.setProperty('--turn',(progress*45).toFixed(2)+'deg')
 }
 window.addEventListener('scroll',()=>{if(!pending){pending=true;requestAnimationFrame(update)}},{passive:true})
-let lastWidth=innerWidth
+let lastWidth=innerWidth,resizeFrame
 window.addEventListener('resize',()=>{
- if(innerWidth===lastWidth&&mobile.matches)return
- lastWidth=innerWidth;setMenu(false);resize()
+ if(innerWidth!==lastWidth){lastWidth=innerWidth;setMenu(false)}
+ cancelAnimationFrame(resizeFrame)
+ resizeFrame=requestAnimationFrame(resize)
 })
 window.addEventListener('load',resize)
 document.fonts.ready.then(resize)
@@ -698,7 +710,7 @@ const observe=new IntersectionObserver(entries=>{
  for(const entry of entries){
   const el=entry.target
   const threshold=el.matches('.studio')?.4:el.matches('.flow,.invitation')?.25:.12
-  if(entry.intersectionRatio>=threshold||entry.intersectionRect.height>Math.min(innerHeight*.32,270)){
+  if(entry.intersectionRatio>=threshold||entry.intersectionRect.height>Math.min(innerHeight*.32,270)||entry.isIntersecting&&entry.boundingClientRect.height>innerHeight){
    if(el.classList.contains('in-view'))continue
    el.classList.add('in-view')
    if(el===invitation)fly()

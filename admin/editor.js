@@ -88,10 +88,12 @@ async function run(fn){
 }
 function toggleMenu(v){
  document.body.classList.toggle('menu',v);$('#shade').hidden=!v
+ $('main').inert=v
  $('#navBtn').setAttribute('aria-expanded',v)
  $('#navBtn').setAttribute('aria-label',v?'Close sections':'Open sections')
  if(v)$('#sections [aria-current]')?.focus({preventScroll:true})
 }
+matchMedia('(max-width:860px)').addEventListener('change',()=>toggleMenu(false))
 function go(name,n=-1,from=''){
  section=name;index=n;origin=from;toggleMenu(false);render();window.scrollTo(0,0)
 }
@@ -265,6 +267,7 @@ function layoutPage(){
 }
 function historyPage(){
  return heading('Version history',subs.History,button('View portfolio','live'))+
+ box('<h2>Tab draft</h2><p class="note">Save draft keeps one snapshot until you reload, sign out or close this tab. Preview does not replace it.</p>'+(draft?'<div class="row"><span>'+E(stamp(draft.time))+'</span>'+button('Restore draft','restore:-1')+'</div>':''))+
  box('<h2>Published this session</h2>'+[...historyRows,{revision:0}].map(row=>'<div class="row"><div class="info"><strong>'+(row.revision?E(stamp(row.saved_at)):'Session start')+(live===row.revision?' · Live':'')+'</strong>'+(row.revision?'<small>Revision '+row.revision+'</small>':'')+'</div>'+button('Load into editor','restore:'+row.revision)+'</div>').join(''))+
  box('<h2>Content backup</h2><p class="note">Export text, settings and image references as JSON. Unpublished images and drafts are lost when you leave.</p><div class="tools">'+button('Export JSON','export')+button('Import JSON','pick:backup')+'<input hidden id="backup" type="file" accept="application/json,.json"></div>')
 }
@@ -392,7 +395,7 @@ async function act(action){
    doc[key].splice(index,1);dirty();go(origin||section);return
  case 'restore':
    if(!await confirmTask('Load this version?','Your current edits will be replaced in the editor. Export a copy first if you need them.','Load version'))return
-   await run(async()=>{const result=await request('version?v='+i);doc=validate(result.doc);dirty();search='';filter='All work';go('Projects');alertText('Version loaded. Preview before publishing.')});return
+   await run(async()=>{const result=await request('version?v='+i);doc=validate(result.doc,i!==-1);dirty();search='';filter='All work';go('Projects');alertText('Version loaded. Preview before publishing.')});return
  case 'live':window.open('../','_blank','noopener');return
  case 'export':{
    const url=URL.createObjectURL(new Blob([JSON.stringify(doc,null,2)],{type:'application/json'}))
@@ -487,9 +490,9 @@ async function save(kind){
  if(kind==='publish'){
   live=revision
   historyRows=[{revision,saved_at:saved.time},...historyRows].slice(0,20)
-  if(section==='History')render()
  }
- sidebar()
+ if(section==='History')render()
+ else sidebar()
 }
 $('#save').onclick=()=>run(async()=>{await save('draft');alertText(revision===live?'No unpublished changes.':'Draft held in this tab until reload or sign-out.')})
 $('#publish').onclick=async()=>{
@@ -499,16 +502,31 @@ $('#publish').onclick=async()=>{
  run(async()=>{await save('publish');alertText('Committed to GitHub. Pages will update after the build.')})
 }
 function frameMode(small){
- $('#frame').classList.toggle('phone',small);$('#narrow').setAttribute('aria-pressed',String(small));$('#wide').setAttribute('aria-pressed',String(!small))
+ $('#frame').classList.toggle('phone',small)
+ scaleFrame()
+ $('#narrow').setAttribute('aria-pressed',String(small));$('#wide').setAttribute('aria-pressed',String(!small))
 }
+function scaleFrame(){
+ const frame=$('#frame'),container=$('#frame-area')
+ if(!$('#viewer').open)return
+ const small=frame.classList.contains('phone')
+ const width=small?Math.min(390,container.clientWidth):Math.max(1100,container.clientWidth)
+ const scale=Math.min(1,container.clientWidth/width)
+ frame.style.width=width+'px'
+ frame.style.height=Math.min(small?844:scale<1?900:Infinity,container.clientHeight/scale)+'px'
+ frame.style.transform='translate(-50%,-50%) scale('+scale+')'
+}
+new ResizeObserver(scaleFrame).observe($('#frame-area'))
 $('#preview').onclick=()=>run(async()=>{
  validate(doc)
- await save('draft')
- const target=section==='Layout'?getRow()?.id:section==='Links'?getRow()?.place:anchors[section]
+ const place=section==='Links'?getRow()?.place:null
+ const target=section==='Layout'?getRow()?.id:place==='footer'?'footer':anchors[section]
  const show=visibleSections(doc)
  const where=show.includes(target)||target==='footer'&&!doc.hidden.includes('footer')?target:show[0]
- $('#frame').srcdoc=previewPage(doc)
- frameMode(false);$('#viewer').showModal()
+ const html=await previewPage(doc,where)
+ $('#viewer').showModal()
+ frameMode(matchMedia('(max-width:760px)').matches)
+ $('#frame').srcdoc=html
 })
 $('#viewer').onclose=()=>$('#frame').removeAttribute('srcdoc')
 $('#dismiss').onclick=()=>$('#viewer').close()

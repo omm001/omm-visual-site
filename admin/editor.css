@@ -123,8 +123,10 @@ dialog p{color:var(--gray);margin:10px 0 24px}
 dialog .actions{justify-content:flex-end}
 #viewer{width:96vw;max-width:none;max-height:none;height:94dvh;padding:0;background:#e8e8ef}
 #viewer[open]{display:flex;flex-direction:column}
-#frame{border:none;display:block;margin:auto;width:100%;flex:1;background:white}
-#frame.phone{max-width:390px;max-height:844px}
+#frame-area{position:relative;overflow:hidden;min-height:0;flex:1}
+#frame{position:absolute;left:50%;top:50%;border:none;background:white;transform-origin:center}
+html:has(dialog[open]){overflow:hidden}
+@media(max-width:380px){#viewer .preview-toolbar{padding:8px;gap:4px}#viewer .preview-toolbar button{padding-inline:8px}}
 .preview-toolbar{min-height:62px;gap:10px;padding:10px 16px}
 .preview-toolbar strong{margin-right:auto}
 .preview-toolbar button[aria-pressed=true]{background:#16161c;color:#fff}

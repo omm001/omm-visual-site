@@ -26,14 +26,16 @@ jobs:
         with:
           node-version: 24
           package-manager-cache: false
-      - uses: actions/configure-pages@v5
-      - name: Verify and build the public portfolio
+      - uses: actions/configure-pages@v6
+      - name: Check the site and console before deployment
         run: |
+          npm ci --ignore-scripts --no-audit --no-fund
           npm test
           npm run build
-      - uses: actions/upload-pages-artifact@v4
+          npm run test:browser
+      - uses: actions/upload-pages-artifact@v5
         with:
           path: site
-      - name: Deploy the visitor site
+      - name: Deploy the portfolio and sign-in page
         id: deployment
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@v5

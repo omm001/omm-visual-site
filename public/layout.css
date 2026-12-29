@@ -65,7 +65,7 @@ header[hidden]+main{--head:24px}
  .foot-info:has(.foot-location[hidden]) .studio-contact{grid-column:1/-1}
  .available,.badge{white-space:normal;max-width:90vw}
  .badge{max-width:46vw}
- .switch{max-width:94vw}
+ .switch{width:max-content;max-width:94vw}
  .switch button{overflow-wrap:anywhere;min-width:0}
 }
 /* Larger collections expand into accessible lists instead of overlapping on the dial. */
@@ -91,3 +91,30 @@ header[hidden]+main{--head:24px}
  .extended .result svg{margin:0 0 12px;align-self:flex-start;width:55px}
  .extended .skill-info{order:-2}
 }
+
+
+/* Keep the headline selector inside a short phone viewport and clear of the badges. */
+@media(max-width:760px) and (max-height:634px){
+ #home{min-height:560px;--photo:min(104vw,max(46svh,260px))}
+ .intro{top:82px}
+ .intro .available{margin-top:.65rem}
+ .identity{top:50%}
+ .switch{bottom:14px}
+}
+@media(min-width:761px) and (max-width:980px) and (max-aspect-ratio:1/1){
+ .posters{right:2%}
+}
+@media(max-width:760px){
+ .map-tabs{justify-content:safe center;flex-wrap:nowrap}
+ .map-tabs button,.brand-choices button{min-height:44px}
+ .service-line,.course,.step,.skill,.caption,.project,.viewer,.dialog-head h2{min-width:0}
+ .rates>div>div+div{width:100%;max-width:none}
+}
+.item span{min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.item b{flex:none}
+.item{max-width:88%}
+.item small{flex:none}
+.dialog-head h2{overflow:auto;max-height:24dvh}
+.dialog-body{overflow-wrap:anywhere}
+.viewer .pager{flex-wrap:wrap}
+.dialog-body .pager .pill{white-space:normal;overflow-wrap:anywhere}

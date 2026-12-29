@@ -1,12 +1,13 @@
 import {readFileSync, writeFileSync, cpSync, mkdirSync, existsSync, rmSync, readdirSync} from 'node:fs'
 import assert from 'node:assert/strict'
-import {render,validate,mediaUsed} from '../src/render.mjs'
+import {createHash} from 'node:crypto'
+import {definition,render,validate,mediaUsed} from '../src/render.mjs'
 
 const doc=validate(JSON.parse(readFileSync('content/portfolio.json','utf8')))
 const out='site'
 rmSync(out,{recursive:true,force:true})
 mkdirSync(out,{recursive:true})
-// Only the visitor files are allowed in the Pages artifact.
+// Validate the visitor files before adding the standalone sign-in page.
 const files=['favicon.svg','fonts','art','main.js','style.css','layout.css','motion.css','footer.css']
 for(const name of files)cpSync('public/'+name,out+'/'+name,{recursive:true})
 for(const path of mediaUsed(doc)){
@@ -37,17 +38,23 @@ console.log('Built a standalone website with '+doc.projects.length+' projects, '
 
 // The standalone login has no credentials or private content in its build.
 mkdirSync(out+'/admin')
-for(const file of ['index.html','login.js','editor.css'])cpSync('admin/'+file,out+'/admin/'+file)
 const read=p=>readFileSync(p,'utf8')
-const meta={assets:['/favicon.svg',...readdirSync('public/art').filter(n=>n.endsWith('.webp')).map(n=>'/art/'+n)],
- fields:JSON.parse(read('src/fields.json')), positions:JSON.parse(read('src/positions.json')),catalog:JSON.parse(read('admin/brands.json'))}
-writeFileSync(out+'/admin/preview.js','const template='+JSON.stringify(read('src/portfolio.html'))+
- ', marks='+read('src/marks.json')+', {assets,fields,positions}='+JSON.stringify(meta)+'\n'+read('src/render.mjs').slice(read('src/render.mjs').indexOf('const builtins=')))
-writeFileSync(out+'/admin/studio.js',`import {render as preview} from './preview.js'
-const metadata=${JSON.stringify(meta)}
+const digest=createHash('sha256').update(JSON.stringify(definition)).update(read('src/portfolio.mjs'))
+for(const name of readdirSync('admin').sort())digest.update(read('admin/'+name))
+const query='?v='+digest.digest('hex').slice(0,12)
+const write=(name,source)=>writeFileSync(out+'/admin/'+name,source)
+for(const file of ['editor.css','frame.js'])cpSync('admin/'+file,out+'/admin/'+file)
+write('index.html',read('admin/index.html').replace('editor.css','editor.css'+query).replace('login.js','login.js'+query))
+write('login.js',read('admin/login.js').replace('./studio.js','./studio.js'+query))
+write('preview.js',read('src/portfolio.mjs'))
+const metadata={...definition,catalog:JSON.parse(read('admin/brands.json'))}
+write('studio.js',`import {createPortfolio} from './preview.js${query}'
+const metadata=${JSON.stringify(metadata)}
+const {render:preview,validate,mediaUsed,mediaPattern,builtins,parts,escapeHTML,countryLabel,
+ visibleSections,unique,getPins,ordered}=createPortfolio(metadata)
 export async function start(api,head,initialDoc){
 document.body.innerHTML=${JSON.stringify(read('admin/shell.html'))}
 ${read('admin/model.js')}
-${read('admin/github.js')}
+${read('admin/github.js').replace('./frame.js','./frame.js'+query)}
 ${read('admin/editor.js')}
 }`)

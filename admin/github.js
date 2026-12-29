@@ -1,40 +1,78 @@
 const uploads=new Map(),versions=[structuredClone(initialDoc)]
+const committedMedia=mediaUsed(initialDoc)
+let draft=null
 const imageURL=path=>uploads.get(path)?.url||'..'+path
-function previewPage(value){
+
+function fileData(file){
+ return new Promise((resolve,reject)=>{
+  const reader=new FileReader()
+  reader.onload=()=>resolve(reader.result)
+  reader.onerror=()=>reject(Error('Could not read the image. Select it again.'))
+  reader.readAsDataURL(file)
+ })
+}
+async function previewPage(value,where){
+ // Object URLs from the owner page cannot be opened by an opaque sandbox.
+ // Only embed local files actually referenced by this draft.
+ const local=new Map()
+ for(const path of mediaUsed(value)){
+  const upload=uploads.get(path)
+  if(upload)local.set(path,await fileData(upload.file))
+ }
+ const url=path=>local.get(path)||'..'+path
  const copy=structuredClone(value)
- for(const k of ['portrait','avatar','logo'])if(copy.copy[k])copy.copy[k]=imageURL(copy.copy[k])
+ for(const k of ['portrait','avatar','logo'])if(copy.copy[k])copy.copy[k]=url(copy.copy[k])
  for(const row of [...copy.projects,...copy.skills,...copy.services,...copy.certificates,...copy.blocks])
-  if(row.image)row.image=imageURL(row.image)
- return preview(copy).replace(/(src|href)="\//g,'$1="../')
+  if(row.image)row.image=url(row.image)
+ return preview(copy)
+  .replace(/(src|href)="\//g,'$1="../')
+  .replace('<html ', '<html data-start="'+escapeHTML(where)+'" ')
+  .replace('</body>', '<div id="preview-notice" role="status" hidden style="position:fixed;bottom:12px;left:5%;width:90%;z-index:100;text-align:center;padding:12px;background:#18191e;color:white;border-radius:12px"></div><script type="module" src="./frame.js"></script></body>')
 }
 async function request(path,body){
  if(path==='state')return {...metadata,doc:initialDoc,revision:0,live:0,history:[]}
- if(path.startsWith('version?v='))return {doc:structuredClone(versions[Number(path.split('=')[1])])}
+ if(path.startsWith('version?v=')){
+  const n=Number(path.split('=')[1])
+  return {doc:structuredClone(n===-1?draft?.doc:versions[n])}
+ }
  if(path==='upload'){
   const image='/media/'+crypto.randomUUID()+'.'+({'image/jpeg':'jpg','image/png':'png','image/webp':'webp'})[body.type]
   if(!mediaPattern.test(image))throw Error('Choose a JPG, PNG or WebP.')
   uploads.set(image,{file:body,url:URL.createObjectURL(body)})
   return {image}
  }
- if(path==='draft')return {revision:-1}
+ if(path==='draft'){
+  draft={doc:structuredClone(body.doc),time:new Date().toISOString()}
+  return {revision:-1}
+ }
  if(path!=='publish')throw Error('Unknown action')
  const content=JSON.stringify(body.doc,null,2)+'\n'
  if(/github_pat_|gh[pousr]_/.test(content))throw Error('Remove credentials before publishing.')
+ if(new TextEncoder().encode(content).length>1000000)throw Error('Shorten the portfolio before publishing. The formatted file is too large for GitHub’s content API.')
+ const current=await api('/git/ref/heads/main')
+ if(current.object.sha!==head)throw Error('The website changed since sign-in. Export your edits and reload to avoid overwriting newer work.')
+ const media=mediaUsed(body.doc)
+ for(const image of media){
+  if(!uploads.has(image)&&!committedMedia.has(image)){
+   // A JSON backup can refer to an image that was never published.
+   try{await api('/contents/content'+image+'?ref='+head)}
+   catch(err){throw Error('Could not find a backup image. Reattach '+image.split('/').pop()+' before publishing. '+err.message)}
+  }
+ }
  const base=await api('/git/commits/'+head)
  const tree=[{path:'content/portfolio.json',mode:'100644',type:'blob',content}]
- for(const image of mediaUsed(body.doc)){
+ for(const image of media){
   const upload=uploads.get(image)
-  if(!upload)continue
-  const bytes=new Uint8Array(await upload.file.arrayBuffer())
-  let binary=''
-  for(let i=0;i<bytes.length;i+=8192)binary+=String.fromCharCode(...bytes.subarray(i,i+8192))
-  const blob=await api('/git/blobs','POST',{content:btoa(binary),encoding:'base64'})
+  if(!upload||committedMedia.has(image))continue
+  const encoded=await fileData(upload.file)
+  const blob=await api('/git/blobs','POST',{content:encoded.split(',')[1],encoding:'base64'})
   tree.push({path:'content'+image,mode:'100644',type:'blob',sha:blob.sha})
  }
  const next=await api('/git/trees','POST',{base_tree:base.tree.sha,tree})
  const commit=await api('/git/commits','POST',{tree:next.sha,parents:[head],message:'Publish portfolio from owner studio'})
  await api('/git/refs/heads/main','PATCH',{sha:commit.sha,force:false})
  head=commit.sha
+ for(const image of media)committedMedia.add(image)
  versions.push(structuredClone(body.doc))
  return {revision:versions.length-1,time:new Date().toISOString()}
 }
