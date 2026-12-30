@@ -31,7 +31,8 @@ server.listen(0,'127.0.0.1')
 await once(server,'listening')
 const home='http://127.0.0.1:'+server.address().port+base
 const failures=[]
-const page=await browser.newPage({viewport:{width:1366,height:820},reducedMotion:'reduce'})
+const context=await browser.newContext({viewport:{width:1366,height:820},reducedMotion:'reduce'})
+const page=await context.newPage()
 page.setDefaultTimeout(20000)
 page.on('pageerror',e=>failures.push(e.message))
 page.on('console',msg=>{if(msg.type()==='error')failures.push(msg.text().slice(0,200))})
@@ -208,7 +209,7 @@ try{
  await page.waitForFunction(()=>document.querySelector('#message').textContent.includes('changed since sign-in'))
  assert.equal(writes.length,0)
  stale=false
- const visitor=await page.context().newPage()
+ const visitor=await context.newPage()
  const share=home+'?from=share#work'
  await visitor.goto(share)
  assert.equal(await visitor.title(),portfolio.copy.siteTitle.trim().replace(/\s+/g,' '))
