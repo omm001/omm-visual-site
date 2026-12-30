@@ -21,6 +21,7 @@ jobs:
     outputs:
       artifact_name: ${{ steps.package.outputs.name }}
       artifact_id: ${{ steps.upload.outputs.artifact_id }}
+      site_digest: ${{ steps.package.outputs.digest }}
     steps:
       - uses: actions/checkout@v6
         with:
@@ -36,9 +37,14 @@ jobs:
           npm test
           npm run build
           npm run test:browser
-      - name: Name this upload
+      - name: Identify this upload and the files visitors will receive
         id: package
-        run: echo "name=github-pages-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT" >> "$GITHUB_OUTPUT"
+        shell: bash
+        run: |
+          echo "name=github-pages-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT" >> "$GITHUB_OUTPUT"
+          cd site
+          digest=$(sha256sum index.html version.json main.js admin/index.html admin/login.js admin/studio.js | sha256sum | cut -d' ' -f1)
+          echo "digest=$digest" >> "$GITHUB_OUTPUT"
       - uses: actions/upload-pages-artifact@v5
         id: upload
         with:
@@ -81,3 +87,33 @@ jobs:
         uses: actions/deploy-pages@v5
         with:
           artifact_name: ${{ needs.build.outputs.artifact_name }}
+      - name: Verify the live portfolio and owner console
+        shell: bash
+        env:
+          SITE_URL: ${{ steps.deployment.outputs.page_url }}
+          EXPECTED: ${{ needs.build.outputs.site_digest }}
+        run: |
+          test -n "$SITE_URL" && test -n "$EXPECTED" || exit 1
+          mkdir -p admin
+          files=(index.html version.json main.js admin/index.html admin/login.js admin/studio.js)
+          for delay in 0 3 6 12 24 45; do
+            sleep "$delay"
+            ready=true
+            for file in "${files[@]}"; do
+              path=${file%index.html}
+              if ! curl --fail --silent --show-error --compressed --connect-timeout 5 --max-time 15 \
+                "${SITE_URL%/}/$path?verify=$GITHUB_SHA-$delay" --output "$file"; then
+                ready=false
+                break
+              fi
+            done
+            if [[ "$ready" == true ]]; then
+              actual=$(sha256sum "${files[@]}" | sha256sum | cut -d' ' -f1)
+              if [[ "$actual" == "$EXPECTED" ]]; then
+                echo "Verified live public page, revision, and admin console against build $GITHUB_SHA"
+                exit 0
+              fi
+            fi
+          done
+          echo "::error::Pages is not serving the expected website and console. Check the deployment before retrying."
+          exit 1

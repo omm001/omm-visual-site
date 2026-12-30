@@ -42,11 +42,8 @@ header.compact nav a[aria-current]{background:var(--ink)}
 header.compact nav:before{display:none}
 header[hidden]+main{--head:24px}
 #work.archive-only{display:block;padding:calc(var(--head) + 4rem) var(--g) 3rem}
-.archive-only :is(.work-index,.count,.work-heading button){display:none}
+.archive-only :is(.work-index,.count,.work-heading p,.stream){display:none}
 .archive-only .work-side,.archive-only .work-heading{position:static;width:100%;max-width:none;min-height:0;height:auto;align-items:flex-start;margin-bottom:1.5rem;text-align:left}
-.archive-only .stream{padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,275px),1fr));align-items:start;gap:2rem}
-.archive-only .stream img{width:100%;height:auto;border-radius:15px;margin-bottom:.85rem}
-.archive-only .stream strong{font-size:1.2rem}
 .foot-info:has(.studio-contact[hidden]){grid-template-columns:1fr 1fr auto}
 @media(min-width:761px){
  .foot-info>.to-top{grid-column:-2/-1;justify-self:end}

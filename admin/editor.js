@@ -1,4 +1,4 @@
-let fields,positions,catalog,assets,doc,revision,live,historyRows,changed=false,busy=false,ready=false
+let fields,positions,catalog,assets,doc,revision,committed,historyRows,changed=false,busy=false,ready=false
 let section='Projects',index=-1,filter='All work',search='',origin='',messages,oldTitle
 const $=selector=>document.querySelector(selector), E=escapeHTML, page=$('#page')
 const svg={
@@ -67,8 +67,65 @@ function alertText(text,error=false){
  clearTimeout(messages);m.textContent=text;m.hidden=false;m.classList.toggle('error',error)
  messages=setTimeout(()=>m.hidden=true,error?7500:3500)
 }
+let delivery='checking',checkId=0,checkTimer
+const deliveryText={checking:'Checking website…',waiting:'Publishing…',live:'Live',delayed:'Unconfirmed',failed:'Deploy failed'}
+const deliveryNote={
+ checking:'Checking the public website…',
+ waiting:'Saved to GitHub. Waiting for the public website to update automatically.',
+ live:'The public website matches the latest GitHub version.',
+ delayed:'Saved to GitHub. The live page could not be verified. Check the deployment log before retrying.',
+ failed:'GitHub saved your changes, but deployment did not finish. Check the log, then retry publishing.'
+}
+function showDelivery(state){
+ delivery=state
+ const verified=state==='live'
+ const box=$('#publication')
+ box.hidden=state==='checking'&&!committed
+ box.dataset.state=state
+ $('#publishNote').textContent=deliveryNote[state]
+ $('#buildLog').hidden=verified
+ $('#checkLive').hidden=verified||state==='checking'
+ $('#publicPage').hidden=!verified
+ $('.visit').href=$('#publicPage').href=verified?'../?v='+head:'../?view='+Date.now()
+ const badge=$('#publishedState')
+ if(badge)badge.textContent=verified?' · Live':' · On GitHub'
+ update()
+}
+function watchPublication(){
+ clearTimeout(checkTimer)
+ const id=++checkId,sha=head,started=Date.now()
+ showDelivery(committed?'waiting':'checking')
+ async function check(attempt){
+  let matches=false
+  try{matches=await checkPublicPage(sha)}catch{}
+  if(id!==checkId)return
+  if(matches){
+   showDelivery('live')
+   if(committed&&'BroadcastChannel' in window){
+    const updates=new BroadcastChannel('omm-visual-site-published')
+    updates.postMessage('published')
+    updates.close()
+   }
+   return
+  }
+  if(attempt%4===0){
+   const failed=await publishFailed(sha).catch(()=>false)
+   if(id!==checkId)return
+   if(failed){showDelivery('failed');return}
+  }
+  const elapsed=Date.now()-started
+  const next=elapsed>=180000?'delayed':'waiting'
+  if(delivery!==next)showDelivery(next)
+  if(elapsed<600000)checkTimer=setTimeout(()=>check(attempt+1),next==='waiting'?8000:30000)
+ }
+ check(0)
+}
+$('#checkLive').onclick=watchPublication
+window.addEventListener('pagehide',()=>{checkId++;clearTimeout(checkTimer)})
 function update(){
- $('#status').textContent=busy?'Working…':changed?'Unsaved changes':revision===live?'Up to date':'Draft in memory'
+ const retry=!changed&&revision===committed&&['delayed','failed'].includes(delivery)
+ $('#publish').textContent=retry?'Retry publish':'Publish'
+ $('#status').textContent=busy?'Working…':changed?'Unsaved changes':revision===committed?deliveryText[delivery]:'Tab draft'
  for(const id of ['save','preview','publish'])$('#'+id).disabled=busy||!ready
  page.inert=busy
  $('#sections').inert=busy
@@ -211,7 +268,7 @@ function locateField(p){
 function projectEdit(p){
  return '<div class="editor">'+mediaField(p,'image','Project image','row',true)+'<div>'+
  box('<h2>Project details</h2>'+form(field(p,'title','Project title')+field(p,'category','Category')+field(p,'text','Description','area')+field(p,'alt','Image description')+field(p,'color','Index colour','color'))+
- field(p,'featured','Show in selected work','toggle'))+
+ field(p,'featured','Show in selected work','toggle')+'<p class="note">All Projects still lists this project when Selected Work and the map are off.</p>')+
  box('<h2>World of Brands</h2>'+locateField(p))+'</div></div>'
 }
 function editPage(){
@@ -268,7 +325,7 @@ function layoutPage(){
 function historyPage(){
  return heading('Version history',subs.History,button('View portfolio','live'))+
  box('<h2>Tab draft</h2><p class="note">Save draft keeps one snapshot until you reload, sign out or close this tab. Preview does not replace it.</p>'+(draft?'<div class="row"><span>'+E(stamp(draft.time))+'</span>'+button('Restore draft','restore:-1')+'</div>':''))+
- box('<h2>Published this session</h2>'+[...historyRows,{revision:0}].map(row=>'<div class="row"><div class="info"><strong>'+(row.revision?E(stamp(row.saved_at)):'Session start')+(live===row.revision?' · Live':'')+'</strong>'+(row.revision?'<small>Revision '+row.revision+'</small>':'')+'</div>'+button('Load into editor','restore:'+row.revision)+'</div>').join(''))+
+ box('<h2>GitHub versions this session</h2>'+[...historyRows,{revision:0}].map(row=>'<div class="row"><div class="info"><strong>'+(row.revision?E(stamp(row.saved_at)):'Session start')+(committed===row.revision?'<span id="publishedState">'+(delivery==='live'?' · Live':' · On GitHub')+'</span>':'')+'</strong>'+(row.revision?'<small>Revision '+row.revision+'</small>':'')+'</div>'+button('Load into editor','restore:'+row.revision)+'</div>').join(''))+
  box('<h2>Content backup</h2><p class="note">Export text, settings and image references as JSON. Unpublished images and drafts are lost when you leave.</p><div class="tools">'+button('Export JSON','export')+button('Import JSON','pick:backup')+'<input hidden id="backup" type="file" accept="application/json,.json"></div>')
 }
 function render(){
@@ -396,7 +453,7 @@ async function act(action){
  case 'restore':
    if(!await confirmTask('Load this version?','Your current edits will be replaced in the editor. Export a copy first if you need them.','Load version'))return
    await run(async()=>{const result=await request('version?v='+i);doc=validate(result.doc,i!==-1);dirty();search='';filter='All work';go('Projects');alertText('Version loaded. Preview before publishing.')});return
- case 'live':window.open('../','_blank','noopener');return
+ case 'live':window.open($('.visit').href,'_blank','noopener');return
  case 'export':{
    const url=URL.createObjectURL(new Blob([JSON.stringify(doc,null,2)],{type:'application/json'}))
    const a=document.createElement('a');a.href=url;a.download='portfolio-v'+revision+'.json';a.click()
@@ -488,18 +545,22 @@ async function save(kind){
  const saved=await request(kind,{revision,doc})
  revision=saved.revision;changed=false
  if(kind==='publish'){
-  live=revision
+  committed=revision
+  watchPublication()
   historyRows=[{revision,saved_at:saved.time},...historyRows].slice(0,20)
  }
  if(section==='History')render()
  else sidebar()
 }
-$('#save').onclick=()=>run(async()=>{await save('draft');alertText(revision===live?'No unpublished changes.':'Draft held in this tab until reload or sign-out.')})
+$('#save').onclick=()=>run(async()=>{await save('draft');alertText(revision===committed?'No new edits to save.':'Draft saved in this tab only. Choose Publish to update the public site.')})
 $('#publish').onclick=async()=>{
  try{validate(doc)}catch(e){alertText(e.message,true);return}
- if(!changed&&revision===live){alertText('This version is already published.');return}
- if(!await confirmTask('Publish your changes?','All saved fields, including hidden content and referenced uploads, will enter public GitHub history.','Publish'))return
- run(async()=>{await save('publish');alertText('Committed to GitHub. Pages will update after the build.')})
+ if(!changed&&revision===committed){
+  if(delivery==='live'){alertText('This version is live.');return}
+  if(!['failed','delayed'].includes(delivery)){watchPublication();alertText('Checking the public website…');return}
+  if(!await confirmTask('Retry publishing?','This will start another GitHub Pages build of the saved version.','Retry publish'))return
+ }else if(!await confirmTask('Publish your changes?','All saved fields, including hidden content and referenced uploads, will enter public GitHub history.','Publish'))return
+ run(async()=>{await save('publish');alertText('Committed to GitHub. Checking the public website…')})
 }
 function frameMode(small){
  $('#frame').classList.toggle('phone',small)
@@ -545,13 +606,13 @@ window.addEventListener('keydown',e=>{
  if(e.key==='Escape'&&document.body.classList.contains('menu')){toggleMenu(false);$('#navBtn').focus()}
  if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='s'){e.preventDefault();if(!document.querySelector('dialog[open]'))$('#save').click()}
 })
-window.addEventListener('beforeunload',e=>{if(changed||busy||revision!==live){e.preventDefault();e.returnValue=''}})
+window.addEventListener('beforeunload',e=>{if(changed||busy||revision!==committed){e.preventDefault();e.returnValue=''}})
 window.addEventListener('pageshow',e=>{if(e.persisted)location.reload()})
 let countryList=[]
 try{
  const state=await request('state')
- ;({doc,revision,live,fields,positions,catalog,assets,history:historyRows}=state)
+ ;({doc,revision,committed,fields,positions,catalog,assets,history:historyRows}=state)
  countryList=Object.keys(positions).map(k=>[k,countryLabel(k)]).sort((a,b)=>a[1].localeCompare(b[1]))
  validate(doc,false)
- ready=true;render()
+ ready=true;render();watchPublication()
 }catch(e){page.textContent=e.message;$('#status').textContent='Unable to open'}

@@ -29,8 +29,24 @@ async function previewPage(value,where){
   .replace('<html ', '<html data-start="'+escapeHTML(where)+'" ')
   .replace('</body>', '<div id="preview-notice" role="status" hidden style="position:fixed;bottom:12px;left:5%;width:90%;z-index:100;text-align:center;padding:12px;background:#18191e;color:white;border-radius:12px"></div><script type="module" src="./frame.js"></script></body>')
 }
+// Read the deployed HTML with no authorization, separately from the owner's API.
+// A successful Git commit alone cannot tell us whether Pages has caught up.
+async function checkPublicPage(sha){
+ const url='../?check='+sha+'-'+Date.now()
+ const response=await fetch(url,{cache:'no-store',credentials:'omit',redirect:'error',signal:AbortSignal.timeout(12000)})
+ if(!response.ok)throw Error('Public page unavailable')
+ return (await response.text()).includes('<meta name="portfolio-revision" content="'+sha+'">')
+}
+async function publishFailed(sha){
+ // Public read only. The studio token still only needs Contents access.
+ const url='https://api.github.com/repos/omm001/omm-visual-site/actions/workflows/deploy-pages.yml/runs?head_sha='+sha+'&per_page=1'
+ const response=await fetch(url,{cache:'no-store',credentials:'omit',redirect:'error',signal:AbortSignal.timeout(8000)})
+ if(!response.ok)return false
+ const run=(await response.json()).workflow_runs?.[0]
+ return run?.head_sha===sha&&run.status==='completed'&&run.conclusion!=='success'
+}
 async function request(path,body){
- if(path==='state')return {...metadata,doc:initialDoc,revision:0,live:0,history:[]}
+ if(path==='state')return {...metadata,doc:initialDoc,revision:0,committed:0,history:[]}
  if(path.startsWith('version?v=')){
   const n=Number(path.split('=')[1])
   return {doc:structuredClone(n===-1?draft?.doc:versions[n])}

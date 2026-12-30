@@ -12,6 +12,12 @@
   <div class="status" id="status" role="status">Loading…</div>
   <div class="actions"><button id="preview" disabled>Preview</button><button id="save" disabled>Save draft</button><button id="publish" class="primary" disabled>Publish</button></div>
  </header>
+ <div id="publication" hidden>
+  <span id="publishNote" role="status"></span>
+  <a id="publicPage" href="../" target="_blank" rel="noopener">View public site</a>
+  <a id="buildLog" href="https://github.com/omm001/omm-visual-site/actions/workflows/deploy-pages.yml" target="_blank" rel="noopener noreferrer">Deployment log</a>
+  <button type="button" id="checkLive">Check again</button>
+ </div>
  <div id="page" aria-live="off"><p>Loading your portfolio…</p></div>
 </main>
 <div id="shade" hidden></div>

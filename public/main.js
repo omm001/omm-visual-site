@@ -147,7 +147,7 @@ home.addEventListener('pointerleave',()=>{portrait.style.removeProperty('--tx');
 const order=projects.flatMap((p,i)=>p.featured?[i]:[])
 if(!order.length){
  $('#work').classList.add('archive-only')
- $('.stream').innerHTML=projects.map((p,i)=>'<button data-project="'+i+'">'+art(p)+'<strong>'+esc(p.title)+'</strong></button>').join('')
+ $('#work-title').textContent=copy.archiveTitle
 }
 const palette=order.map(i=>projects[i].color)
 if(order.length)$('.stream').innerHTML=order.map((n,i)=>{
@@ -173,7 +173,7 @@ function showWork(n){
   posters[i].classList.toggle('current',!k)
  })
 }
-items.forEach((b,i)=>b.onclick=()=>i===current?viewProject(order[i]):posters[i].scrollIntoView({block:'center'}))
+items.forEach((b,i)=>b.onclick=()=>i===current?viewProject(order[i],order):posters[i].scrollIntoView({block:'center'}))
 
 const steps=processRows.map(s=>[s.name,s.title,s.description,marks.steps[s.icon]])
 if(steps.length>5||steps.some(([name,title,info])=>name.length>18||title.length>48||info.length>180))$('#process').classList.add('extended')
@@ -278,7 +278,7 @@ function showRelated(index){
   press(btn,countries[index][1]===id)
   btn.onclick=()=>{
    hold('atlas')
-   if(countries[index][1]===id){viewProject(id);return}
+   if(countries[index][1]===id){viewProject(id,mapProjects);return}
    countries[index][1]=id
    cards[index].innerHTML=cardContents(place.name,id)
    cards[index].setAttribute('aria-label','Open '+projects[id].title+' poster')
@@ -332,7 +332,7 @@ function showCountry(i,selection=false){
 }
 cards.forEach((b,i)=>{
  pins[i].onclick=tabs[i].onclick=()=>showCountry(i,true)
- b.onclick=()=>i===country?viewProject(countries[i][1]):showCountry(i,true)
+ b.onclick=()=>i===country?viewProject(countries[i][1],mapProjects):showCountry(i,true)
 })
 showCountry(simple?0:-1)
 swipe(map,d=>{
@@ -490,7 +490,9 @@ const reflow=new ResizeObserver(()=>{
 sections.forEach(s=>reflow.observe(s))
 
 const email=$('#email').textContent,content=$('.dialog-body'),back=$('#back')
-let page='',lastPage='',lastScroll=0,currentIndex=0,lastItem=null
+// Paging through a selection must respect the same switches as the gallery.
+const allProjects=projects.map((_,i)=>i),mapProjects=atlas.flatMap(place=>place.ids)
+let page='',lastPage='',lastScroll=0,currentIndex=0,lastItem=null,projectList=allProjects
 function panel(key,title,html,from=''){
  if(from){lastScroll=content.scrollTop;lastItem=document.activeElement}
  page=key;lastPage=from
@@ -511,10 +513,11 @@ function showList(key){
   panel(key,copy.pricingLink,`<div class="rates"><p>${esc(copy.rateCaption)}</p>${services.map(s=>`<div><div><h3>${esc(s.name)}</h3><p>${esc(s.description)}</p>${serviceImage(s)}</div><div><strong>${esc(s.cost)}</strong><small>${esc(s.unit)}</small><a class="link" href="mailto:${esc(email)}?subject=${encodeURIComponent(copy.subject+' '+s.name)}">${esc(copy.inquire)}</a></div></div>`).join('')}</div>`)
  }
 }
-function viewProject(i){
+function viewProject(i,list=allProjects){
  const p=projects[i],from=modal.open?(page==='archive'?page:lastPage):''
- currentIndex=i
- panel('poster',p.title,`<div class="viewer"><a class="full" href="${esc(p.image)}" target="_blank" rel="noopener" aria-label="Open original size in a new tab">${art(p)}</a><div><small class="meta">${esc(p.category)} · ${esc(copy.type)}</small><h3>${esc(p.title)}</h3><p>${esc(p.text)}</p><a class="link" href="${esc(p.image)}" target="_blank" rel="noopener">${esc(copy.full)}</a><div class="pager"><button class="pill" data-move="-1">${esc(copy.previous)}</button><span>${pad(i+1)} / ${pad(projects.length)}</span><button class="pill" data-move="1">${esc(copy.next)}</button></div></div></div>`,from)
+ projectList=list
+ currentIndex=projectList.indexOf(i)
+ panel('poster',p.title,`<div class="viewer"><a class="full" href="${esc(p.image)}" target="_blank" rel="noopener" aria-label="Open original size in a new tab">${art(p)}</a><div><small class="meta">${esc(p.category)} · ${esc(copy.type)}</small><h3>${esc(p.title)}</h3><p>${esc(p.text)}</p><a class="link" href="${esc(p.image)}" target="_blank" rel="noopener">${esc(copy.full)}</a><div class="pager"><button class="pill" data-move="-1">${esc(copy.previous)}</button><span>${pad(currentIndex+1)} / ${pad(projectList.length)}</span><button class="pill" data-move="1">${esc(copy.next)}</button></div></div></div>`,from)
 }
 function viewCert(i,fromList=true){
  const c=certificates[i]
@@ -523,7 +526,7 @@ function viewCert(i,fromList=true){
 function move(delta){
  const b=content.querySelector('[data-move="'+delta+'"]')
  const from=lastPage,scroll=lastScroll,original=lastItem
- viewProject((currentIndex+delta+projects.length)%projects.length)
+ viewProject(projectList[(currentIndex+delta+projectList.length)%projectList.length],projectList)
  if(from){lastScroll=scroll;lastItem=original}
  if(b)content.querySelector('[data-move="'+delta+'"]').focus({preventScroll:true})
 }
@@ -531,7 +534,7 @@ document.addEventListener('click',e=>{
  const b=e.target.closest('button')
  if(!b)return
  if(b.dataset.open)showList(b.dataset.open)
- if(b.dataset.project!=null)viewProject(+b.dataset.project)
+ if(b.dataset.project!=null)viewProject(+b.dataset.project,b.closest('.stream')?order:allProjects)
  if(b.dataset.cert!=null)viewCert(+b.dataset.cert)
  if(b.dataset.move)move(+b.dataset.move)
 })
@@ -720,4 +723,41 @@ const observe=new IntersectionObserver(entries=>{
 for(const el of $$('.work-heading,.stage h2,.flow,.studio,.cert-stage,.services-stage,.printer,.papers,.map,.invitation,.foot-info,.signature,.extra')){
  el.classList.add('watch')
  observe.observe(el)
+}
+
+// GitHub Pages may cache index.html for several minutes. Check a tiny,
+// uncached file on arrival, on return, and while this tab remains visible.
+// The private preview has no release marker and never reloads itself.
+const loadedRevision=$('meta[name="portfolio-revision"]')?.content
+if(loadedRevision&&self===top){
+ let checking=false,navigating=false
+ async function checkRevision(){
+  if(checking||navigating||document.hidden||modal.open)return
+  checking=true
+  try{
+   const response=await fetch('./version.json?check='+Date.now(),{
+    cache:'no-store',credentials:'omit',redirect:'error',signal:AbortSignal.timeout(10000)
+   })
+   if(!response.ok)return
+   const {revision}=await response.json()
+   const url=new URL(location.href)
+   if(!/^[0-9a-f]{40}$/.test(revision)||revision===loadedRevision||document.hidden||modal.open)return
+   // Avoid a reload loop while a CDN edge catches up. Preserve deep links.
+   if(url.searchParams.get('v')===revision)return
+   url.searchParams.set('v',revision)
+   navigating=true
+   location.replace(url.href)
+  }catch{
+   // A temporary network problem should never block the portfolio.
+  }finally{checking=false}
+ }
+ window.addEventListener('pageshow',checkRevision)
+ window.addEventListener('focus',checkRevision)
+ document.addEventListener('visibilitychange',checkRevision)
+ window.addEventListener('online',checkRevision)
+ setInterval(checkRevision,60000)
+ if('BroadcastChannel' in window){
+  const updates=new BroadcastChannel('omm-visual-site-published')
+  updates.onmessage=checkRevision
+ }
 }

@@ -24,7 +24,12 @@ for(const key of ['portrait','avatar','logo'])if(page.copy[key])page.copy[key]=r
 for(const rows of [page.projects,page.skills,page.certificates,page.services,page.blocks]){
   for(const item of rows)if(item.image)item.image=relative(item.image)
 }
-const html=render(page).replace(/(src|href)="(\/[^"?#]+)([^"]*)"/g,(_,attr,path,query)=>attr+'="'+relative(path)+query+'"')
+// A Pages deployment is identifiable even after the browser caches an old homepage.
+// Only the built site gets a revision. The private preview never checks the network.
+const revision=process.env.GITHUB_SHA||createHash('sha256').update(JSON.stringify(page)).digest('hex').slice(0,40)
+assert.match(revision,/^[0-9a-f]{40}$/)
+const marker='<meta name="portfolio-revision" content="'+revision+'">'
+const html=render(page).replace('<head>','<head>\n'+marker).replace(/(src|href)="(\/[^"?#]+)([^"]*)"/g,(_,attr,path,query)=>attr+'="'+relative(path)+query+'"')
 assert(!/\/admin\/|oai-authenticated-|__DATA__|PORTFOLIO_OWNER_EMAIL|preview_owner|signin-with-chatgpt/.test(html))
 assert(!/(?:src|href)="\/|"(?:portrait|image|avatar|logo)":"\//.test(html))
 for(const path of html.matchAll(/(?:src|href)="\.\/([^"?#]+)/g))assert(existsSync(out+'/'+path[1]))
@@ -32,7 +37,9 @@ for(const name of readdirSync(out,{recursive:true})){
   assert(!/(?:^|\/)(?:admin|server|\.git|\.openai|drizzle|\.env|scripts|src)(?:\/|$)/.test(name))
   assert(/^(?:art|fonts|media)$|\.(?:svg|css|webp|jpg|png|js|woff2|txt)$/.test(name))
 }
+assert(html.includes(marker))
 writeFileSync(out+'/index.html',html)
+writeFileSync(out+'/version.json',JSON.stringify({revision})+'\n')
 writeFileSync(out+'/.nojekyll','')
 console.log('Built a standalone website with '+doc.projects.length+' projects, '+doc.certificates.length+' certificates and '+doc.services.length+' services.')
 
