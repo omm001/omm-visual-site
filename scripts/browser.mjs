@@ -238,12 +238,12 @@ try{
  assert.equal(uploaded,1)
  // Rebuild the submitted JSON and upload in isolation, then swap the test
  // server to that release. No button press or manual reload after deployment.
- for(const dir of ['admin','public'])await symlink(resolve(dir),resolve(stage,dir),'dir')
+ for(const dir of ['admin','public','src'])await symlink(resolve(dir),resolve(stage,dir),'dir')
  await cp('content',resolve(stage,'content'),{recursive:true})
  await mkdir(resolve(stage,'content/media'),{recursive:true})
  await writeFile(resolve(stage,'content/portfolio.json'),JSON.stringify(published))
  await writeFile(resolve(stage,'content'+published.copy.avatar),avatarBytes)
- execFileSync(process.execPath,[resolve('scripts/pages.mjs')],{cwd:stage,env:{...process.env,GITHUB_SHA:head}})
+ execFileSync(process.execPath,[resolve('scripts/pages.mjs')],{cwd:stage,stdio:'inherit',env:{...process.env,GITHUB_SHA:head}})
  await visitor.bringToFront()
  root=resolve(stage,'site')
  await delivery('live')
